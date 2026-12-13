@@ -184,7 +184,6 @@ const DE = { run: 'Pause', explode: 'Explosion', cut: 'Schnitt', xray: 'Röntgen
 const sync0 = lab._syncButtons.bind(lab)
 lab._syncButtons = () => { sync0(); for (const b of lab.ui.querySelectorAll('.lab-modes button')) b.firstChild.textContent = b.dataset.k === 'run' ? (lab.paused ? 'Weiter' : 'Pause') : DE[b.dataset.k] }
 lab._syncButtons()
-lab.$('.lab-how summary').textContent = 'So wird gerechnet'
 window.sr = { lab, rechne }
 </script>
 </body>
