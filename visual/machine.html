@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schraubradgetriebe Stahl/POM · 3D</title>
+<meta name="description" content="Gekreuztes Schraubradpaar: Stahlritzel treibt POM-Rad. Kräfte, Wirkungsgrad, Zahntemperatur und Sicherheiten live nach dem Rechenmodell der Bachelorarbeit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+.sr-pair{display:flex;gap:0;margin-top:clamp(14px,2.6vh,32px);border:1px solid var(--line);border-radius:999px;overflow:hidden;width:max-content;pointer-events:auto}
+.sr-pair button{font:500 clamp(12px,0.95vw,17px)/1 Inter,sans-serif;padding:.65em 1.1em;border:0;background:transparent;color:var(--mute);cursor:pointer}
+.sr-pair button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.sr-pair button:focus-visible{outline:2px solid #e3562a;outline-offset:2px}
+.sr-back{position:fixed;right:18px;top:16px;z-index:4;font:500 13px Inter,sans-serif;color:var(--mute);text-decoration:none;pointer-events:auto}
+.sr-back:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+<a class="sr-back" href="./index.html">← Übersicht</a>
+<!-- lab-kit:start -->
+<script type="module" src="./lab-kit.js"></script>
+<!-- lab-kit:end -->
+<script type="module">
+/*
+ * Schraubradgetriebe (gekreuzte Schrägstirnräder, Σ = 90°), Werte der Bachelorarbeit (app.py, Standardwerte):
+ *   z1 = 20, z2 = 40, m_n = 2 mm, β1 = β2 = 45°, α_n = 20°, b = 20 mm
+ *   d1 = 56,57 mm, d2 = 113,14 mm, a = 84,85 mm, n1 = 1500 1/min, T1 = 0,3 Nm
+ * Teile: Grundplatte, Rückwand, zwei Seitenwände mit Lagern (Ritzelwelle), Lagerbock vorn (Radwelle),
+ *   Stahlritzel C45 auf Welle Ø12, POM-Rad mit Stahlnabe auf Welle Ø15, Kupplung, Motor Ø42, Passfeder.
+ * Rechnung: solver.js (aus app.py übertragen, erweitert um Paarung Stahl/POM und Zahntemperatur).
+ */
+const { THREE, Lab, MAT, GEO, clamp, lerp, approach, fmt } = window.LabKit
+import { rechne, BA_DEFAULT, PAARUNGEN, fmt as f } from './solver.js'
+
+const R0 = rechne()
+const G = R0.g
+const mm = 0.001
+const a = G.a * mm, r1 = G.d1 / 2 * mm, r2 = G.d2 / 2 * mm, bw = BA_DEFAULT.b * mm
+const mt = BA_DEFAULT.m_n / Math.cos(Math.PI / 4) * mm   // Stirnmodul m_t = m_n / cos β
+const yW = 0.078, yP = yW + a                              // Achshöhen Rad, Ritzel
+
+const lab = new Lab({
+  prompt: 'Schraubräder Stahl/Kunststoff wie in der Bachelorarbeit',
+  no: 1, title: 'Schraubräder', sub: 'Stahlritzel treibt POM-Rad',
+  size: 0.32, theme: 'paper',
+  view: { az: 30, el: 16, dist: 2.1, target: [-0.03, 0.1, 0] },
+  cut: { a: [0, 0, 1], b: [0, 1, 0] },
+  pills: ['three.js', 'VDI 2736 (vereinf.)', 'BA-Modell'],
+})
+
+// ------------------------------------------------------------ Gestell (Aluminium-Guss, offen wie ein Prüfstand)
+const alu = MAT.aluminium({ color: [0.8, 0.81, 0.83] })
+const anod = MAT.anodised({ color: [0.11, 0.16, 0.22] })
+const steel = MAT.steel()
+const H = yP + 0.03
+lab.mesh(GEO.rbox(0.2, 0.012, 0.12, 0.003), anod, { name: 'Grundplatte', pos: [0, 0.006, -0.01], explode: [0, -0.03, 0] })
+lab.mesh(GEO.rbox(0.17, H - 0.012, 0.01, 0.002), alu, { name: 'Rückwand', pos: [0, 0.012 + (H - 0.012) / 2, -0.05], explode: [0, 0, -0.07], label: 'Gehäuse Alu', at: [0.06, 0.05, 0.005] })
+for (const s of [-1, 1]) {
+  const wall = new THREE.Group(); wall.name = s < 0 ? 'Seitenwand links' : 'Seitenwand rechts'
+  wall.add(new THREE.Mesh(GEO.rbox(0.012, H - 0.012, 0.07, 0.002), alu)); wall.children[0].position.set(0, 0.012 + (H - 0.012) / 2, -0.015)
+  const boss = new THREE.Mesh(GEO.tube(0.019, 0.0141, 0.016).rotateZ(Math.PI / 2), alu); boss.position.set(0, yP, 0)
+  const bearing = new THREE.Mesh(GEO.tube(0.014, 0.006, 0.01).rotateZ(Math.PI / 2), MAT.chrome({ roughness: 0.15 })); bearing.position.set(0, yP, 0)
+  const ring = new THREE.Mesh(GEO.bolts(4, 0.0165, 0.0018, 0.002, { socket: true, phase: Math.PI / 4 }).rotateZ(-s * Math.PI / 2), MAT.steelDark()); ring.position.set(s * 0.008, yP, 0)
+  wall.add(boss, bearing, ring)
+  wall.position.x = s * 0.083
+  lab.add(wall, { name: wall.name, explode: [s * 0.07, 0, 0], ...(s < 0 ? { label: 'Rillenkugellager', at: [0, yP + 0.016, 0] } : {}) })
+}
+// Radwelle fliegend gelagert: tiefe Lagernabe in der Rückwand (zwei Lager)
+const boss = lab.mesh(GEO.tube(0.02, 0.0076, 0.03).rotateX(Math.PI / 2), alu, { name: 'Lagernabe', pos: [0, yW, -0.04], explode: [0, 0, -0.07] })
+const bBack = lab.mesh(GEO.tube(0.0165, 0.0076, 0.012).rotateX(Math.PI / 2), MAT.chrome({ roughness: 0.15 }), { name: 'Lager Rückwand', pos: [0, yW, -0.022], explode: [0, 0, -0.05] })
+
+// ------------------------------------------------------------ Ritzel (Achse x) und Rad (Achse z)
+// GEO.gear baut um +Z; helix = Verdrehwinkel über die Breite = b·tan β / r
+const pinGeo = GEO.gear({ teeth: G.z1, module: mt, width: bw, bore: 0.006, helix: bw * Math.tan(Math.PI / 4) / r1 })
+const whlGeo = GEO.gear({ teeth: G.z2, module: mt, width: bw, bore: 0.012, helix: bw * Math.tan(Math.PI / 4) / r2, rim: 0.006, spokes: 5 })
+const matSteelPin = MAT.steel({ roughness: 0.24 })
+const matPomPin = MAT.plastic({ color: [0.05, 0.05, 0.055], roughness: 0.38 })
+const pomColor = new THREE.Color().setRGB(0.86, 0.84, 0.78)
+const matPom = MAT.plastic({ color: [0.86, 0.84, 0.78], roughness: 0.42 })
+
+const pinion = new THREE.Group(); pinion.name = 'Ritzel'
+const pinGear = new THREE.Mesh(pinGeo, matSteelPin); pinGear.rotation.y = Math.PI / 2   // Achse +Z → +X
+const pinShaft = new THREE.Mesh(GEO.disc(0.006, 0.25, 0.0008).rotateZ(Math.PI / 2), steel); pinShaft.position.x = -0.03
+pinion.add(pinGear, pinShaft)
+pinion.position.set(0, yP, 0)
+lab.add(pinion, { name: 'Ritzel Stahl', explode: [0, 0.06, 0], label: 'Ritzel · Stahl C45', at: [0, r1 + 0.004, 0] })
+
+const wheel = new THREE.Group(); wheel.name = 'Rad'
+const whlGear = new THREE.Mesh(whlGeo, matPom)
+const hub = new THREE.Mesh(GEO.tube(0.019, 0.0075, bw + 0.008).rotateX(Math.PI / 2), MAT.steel({ roughness: 0.3 }))
+const hubBolts = new THREE.Mesh(GEO.bolts(5, 0.0145, 0.0018, 0.002, { socket: true }).rotateX(Math.PI / 2), MAT.steelDark()); hubBolts.position.z = bw / 2 + 0.004
+const whlShaft = new THREE.Mesh(GEO.disc(0.0075, 0.15, 0.0008).rotateX(Math.PI / 2), steel); whlShaft.position.z = 0.01
+const key = new THREE.Mesh(GEO.rbox(0.005, 0.0035, 0.024, 0.0008), MAT.steelDark()); key.position.set(0, 0.0075, 0.07)
+wheel.add(whlGear, hub, hubBolts, whlShaft, key)
+wheel.position.set(0, yW, 0)
+lab.add(wheel, { name: 'Rad POM', explode: [0, -0.02, 0.06], label: 'Rad · POM', at: [-r2 * 0.75, -r2 * 0.6, 0.01] })
+
+// ------------------------------------------------------------ Motor mit Kupplung (rechts)
+const motor = new THREE.Group(); motor.name = 'Motor'
+const mBody = new THREE.Mesh(GEO.disc(0.021, 0.07, 0.002).rotateZ(Math.PI / 2), MAT.paint({ color: [0.12, 0.13, 0.14], roughness: 0.4 })); mBody.position.x = -0.168
+const mFlange = new THREE.Mesh(GEO.rbox(0.008, 0.05, 0.05, 0.003), alu); mFlange.position.x = -0.129
+const mCap = new THREE.Mesh(GEO.disc(0.018, 0.008, 0.002).rotateZ(Math.PI / 2), MAT.plastic()); mCap.position.x = -0.207
+const coupling = new THREE.Mesh(GEO.disc(0.011, 0.022, 0.0015).rotateZ(Math.PI / 2), MAT.aluminiumMachined ? MAT.aluminiumMachined() : alu); coupling.position.x = -0.11
+const cable = new THREE.Mesh(GEO.pipe([[-0.19, 0.018, 0.01], [-0.21, 0.0, 0.03], [-0.22, 0.006, 0.06]], 0.0022), MAT.rubber())
+motor.add(mBody, mFlange, mCap, cable)
+motor.position.y = yP
+const mStand = new THREE.Mesh(GEO.rbox(0.05, yP - 0.021, 0.034, 0.003), anod); mStand.position.set(-0.168, (yP - 0.021) / 2, 0)
+lab.add(mStand, { name: 'Motorbock', explode: [-0.09, -0.02, 0] })
+lab.add(motor, { name: 'Motor', explode: [-0.1, 0, 0], label: 'Motor 1500 1/min', at: [-0.168, 0.022, 0] })
+coupling.position.y = yP; lab.add(coupling, { name: 'Kupplung', explode: [-0.05, 0, 0] })
+
+// ------------------------------------------------------------ Rechnung und Bewegung
+let pair = 'Stahl/POM'
+let T1 = BA_DEFAULT.T1, failed = false, nNow = 0, Tz = 40, tooth = null
+lab.hero({ label: 'Zahntemperatur Rad', unit: '°C', max: 120, digits: 0 })
+const sl = lab.slider({ id: 'T1', label: 'Antriebsmoment T1', min: 0.05, max: 1.2, value: T1, unit: 'Nm', digits: 2, ends: ['leicht', 'Volllast'], fmt: (v) => fmt(v, 2).replace('.', ',') })
+// Paarung umschalten
+const pairEl = document.createElement('div'); pairEl.className = 'sr-pair'; pairEl.setAttribute('role', 'group'); pairEl.setAttribute('aria-label', 'Werkstoffpaarung')
+pairEl.innerHTML = Object.keys(PAARUNGEN).map((k) => `<button type="button" data-p="${k}" aria-pressed="${k === pair}">${k}</button>`).join('')
+lab.$('.lab-ctls').appendChild(pairEl)
+pairEl.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return
+  pair = b.dataset.p
+  pairEl.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+  pinGear.material = pair === 'Stahl/POM' ? matSteelPin : matPomPin
+  lab.parts.find((q) => q.obj === pinion) && (lab.labels.find((L) => L.obj === pinion).el.firstChild.textContent = pair === 'Stahl/POM' ? 'Ritzel · Stahl C45' : 'Ritzel · POM')
+})
+
+let theta = 0
+const SLOW = 12   // Drehung 1:12 gezeigt, damit die Zähne lesbar bleiben
+lab.onTick((dt) => {
+  const r = rechne({ paarung: pair, T1: failed ? Math.min(1.2, T1) : sl.value })
+  T1 = sl.value
+  const run = failed ? 0 : 1
+  nNow = approach(nNow, run * r.p.n1, failed ? 0.4 : 0.8, dt)
+  theta += (nNow / 60) * 2 * Math.PI * dt / SLOW
+  pinion.rotation.x = theta
+  // Rad dreht gegensinnig mit z1/z2; Phase so, dass ein Zahn des Ritzels in einer Lücke des Rads steht
+  wheel.rotation.z = -theta * (G.z1 / G.z2) + Math.PI / G.z2 * 0.5
+  // Temperatur folgt mit thermischer Trägheit (τ = 40 s, gezeigt 1:10)
+  Tz = approach(Tz, run ? r.f.T_zahn : r.p.T_umg, run ? 4 : 30, dt)
+  const hot = clamp((Tz - 50) / (r.f.T_max - 50))
+  matPom.color.copy(pomColor).lerp(new THREE.Color(0.95, 0.68, 0.32), hot * 0.6)
+  const sF2 = r.f.rad[1].S_F, sH = r.f.S_H
+  const bad = failed || Tz > r.f.T_max || sF2 < r.p.SF_min || sH < r.p.SH_min
+  lab.setHero(Tz, {
+    state: failed ? `Zahnbruch bei ${f(Tz, 0)} °C > ${f(r.f.T_max, 0)} °C` : Tz > r.f.T_max ? 'zu heiß' : run ? 'läuft' : 'steht',
+    sub: `S_F Rad ${f(sF2, 2)} · S_H ${f(sH, 2)} · η ${f(r.k.eta * 100, 0)} % · P_V ${f(r.k.P_V * 1000, 1)} W · T2 ${f(r.k.T2, 2)} Nm`,
+    bad,
+  })
+})
+
+// Bruch: Trockenlauf mit blockiertem Abtrieb, das Moment steigt auf das Kippmoment des Motors (1,2 Nm).
+// Der Solver entscheidet: ist ϑ > T_max oder S_F < 1, bricht ein Zahn am Kunststoffrad.
+lab.breakIt({
+  label: 'Blockieren',
+  run(L) {
+    sl.value = 1.2; sl.el.value = 1.2; sl.el.dispatchEvent(new Event('input'))
+    const r = rechne({ paarung: pair, T1: 1.2 })
+    if (r.f.T_zahn > r.f.T_max || r.f.rad[1].S_F < 1) {
+      failed = true; Tz = r.f.T_zahn
+      tooth = new THREE.Mesh(GEO.rbox(0.004, 0.0045, bw, 0.001), matPom)
+      tooth.position.set(0, yW + r2, 0); L.machine.add(tooth)
+      L.shed(tooth, [0.25, 0.5, 0.5], [6, 2, 3])
+    }
+  },
+  reset() { failed = false; tooth?.removeFromParent(); sl.value = BA_DEFAULT.T1; sl.el.value = BA_DEFAULT.T1; sl.el.dispatchEvent(new Event('input')); Tz = 40 },
+})
+lab.how(
+  'Rechnung aus der Bachelorarbeit (app.py), unverändert übernommen und geprüft (S_F 9,95 / 10,60, S_H 1,08 bei POM/POM). Erweitert: Z_E aus beiden Werkstoffen, Reibwert je Paarung, Zahntemperatur aus Verlustleistung (Richtwerte, Wärmewiderstände geschätzt). Y_T des POM-Rads folgt der Zahntemperatur. Drehung 1:12 gezeigt, Temperaturanstieg zeitlich gerafft; die Zahlen sind nicht verlangsamt.',
+  ['d = m_n·z / cos β', 'F_t1 = 2000·T1 / d1', 'η = (cos α_n − μ tan β1)/(cos α_n + μ tan β2)', 'ϑ = T_umg + P_V·(1/(α·A_G) + R_Z)', 'σ_F = F_t/(b·m_n)·Y_Fa·Y_Sa·K_A·K_V·K_Fβ', 'σ_H = Z_H·Z_E·√(F_t·K·K_Hβ·(u+1)/(b·d1·u))·Z_P', 'Z_E = √(1/(π((1−ν1²)/E1 + (1−ν2²)/E2)))'],
+)
+lab.bloom.strength = 0.12
+lab.start()
+// Knöpfe auf Deutsch
+const DE = { run: 'Pause', explode: 'Explosion', cut: 'Schnitt', xray: 'Röntgen', slow: 'Zeitlupe', labels: 'Beschriftung', break: 'Blockieren' }
+const sync0 = lab._syncButtons.bind(lab)
+lab._syncButtons = () => { sync0(); for (const b of lab.ui.querySelectorAll('.lab-modes button')) b.firstChild.textContent = b.dataset.k === 'run' ? (lab.paused ? 'Weiter' : 'Pause') : DE[b.dataset.k] }
+lab._syncButtons()
+lab.$('.lab-how summary').textContent = 'So wird gerechnet'
+window.sr = { lab, rechne }
+</script>
+</body>
+</html>

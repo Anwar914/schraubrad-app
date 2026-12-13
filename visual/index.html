@@ -1,0 +1,140 @@
+<meta charset="utf-8">
+<title>Schraubräder Stahl/POM</title>
+<meta name="claude:search" content="Übersicht zu einem Schraubradgetriebe aus Stahlritzel und POM-Rad nach einer Bachelorarbeit. Ein Film zeigt das zerlegte Getriebe, drei Seiten führen zu einer 3D-Maschine mit Rechnung, einem zerlegbaren 3D-Modell und einer isometrischen Zeichnung. Eine Tabelle vergleicht Stahl/POM mit POM/POM. Wirkt wie ein technischer Zeichnungssatz mit Schriftfeld.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Schraubradgetriebe Stahl/POM aus der Bachelorarbeit: Film, 3D-Maschine, Zerlegung und isometrische Zeichnung mit gemeinsamem Rechenkern.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: technische Dokumentation zur Bachelorarbeit
+   IDEA ein Zeichnungssatz: Blätter mit Schriftfeld, Blatt 1–3 = die drei Ansichten
+   PICTURE der 60-fps-Film des zerlegten Getriebes, groß unter dem Titel
+   COLOUR weißes Blatt, Tuscheschwarz, Stahlgrau, Signalorange nur für Grenzwerte
+   TYPE Barlow Semi Condensed (DIN-nah) + Barlow
+   LAYOUT Laptop: Titel links, Kennwerte rechts, Film volle Breite, drei Blätter in Spalten; Handy: gestapelt */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15171a,#e9ebee);--mute:light-dark(#5c636b,#9aa3ad);--rule:light-dark(#d5d9de,#2c3136);--panel:light-dark(#f4f5f7,#1a1d20);--steel:light-dark(#3d4a57,#a9b7c4);--sig:light-dark(#e2521d,#ff7a45);--ok:light-dark(#1f7a4d,#5cc894)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{max-width:1240px;margin:0 auto;padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:26px;margin-bottom:14px}
+h3{font-size:21px}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end;padding-bottom:20px}
+.lede{margin:12px 0 0;max-width:60ch;color:var(--mute)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink)}
+.kv div{padding:10px 12px;border-right:1px solid var(--rule);border-top:1px solid var(--rule)}
+.kv div:nth-child(3n){border-right:0}.kv div:nth-child(-n+3){border-top:0}
+.kv span{display:block;font-size:13px;color:var(--mute)}
+.kv b{font:600 20px/1.2 "Barlow Semi Condensed",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.film{position:relative;border:1px solid var(--ink);background:#0d0f11;aspect-ratio:16/9}
+.film video{display:block;width:100%;height:100%;object-fit:cover}
+.film figcaption{position:absolute;left:0;bottom:0;background:var(--bg);color:var(--ink);font-size:13px;padding:6px 10px;border-top:1px solid var(--ink);border-right:1px solid var(--ink)}
+.sheets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--ink)}
+.sheet{display:grid;grid-template-rows:auto 1fr auto;padding:18px 18px 0;border-right:1px solid var(--ink);color:inherit;text-decoration:none;background:var(--bg);transition:background .15s}
+.sheet:last-child{border-right:0}
+.sheet:hover,.sheet:focus-visible{background:var(--panel);outline:none}
+.sheet p{margin:8px 0 16px;color:var(--mute)}
+.sheet .no{font-size:13px;color:var(--mute);margin-bottom:6px}
+.tb{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--ink);margin:0 -18px;font-size:13px}
+.tb span{padding:8px 18px;border-right:1px solid var(--rule)}
+.tb span:last-child{border-right:0;font-weight:600;color:var(--ink)}
+.sheet:hover .tb span:last-child{color:var(--sig)}
+.cmp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{font-weight:600;border-bottom:1px solid var(--ink)}
+td.bad{color:var(--sig);font-weight:600}td.good{color:var(--ok)}
+.note{font-size:15px;color:var(--mute)}
+.note p{margin:0 0 10px}
+.note b{color:var(--ink);font-weight:600}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:860px){.head{grid-template-columns:1fr}.cmp{grid-template-columns:1fr;gap:20px}}
+@media(max-width:700px){.sheets{grid-template-columns:1fr}.sheet{border-right:0;border-bottom:1px solid var(--ink)}.sheet:last-child{border-bottom:0}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.kv b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+</style>
+
+<header class="band head">
+  <div>
+    <h1>Schraubräder aus Stahl und Kunststoff</h1>
+    <p class="lede">Das Getriebe aus der Bachelorarbeit: Stahlritzel und POM-Rad, Achsen um 90° gekreuzt. Drei Ansichten nutzen denselben Rechenkern aus der Arbeit, erweitert um die Werkstoffpaarung und die Zahntemperatur.</p>
+  </div>
+  <div class="kv" aria-label="Auslegungsdaten">
+    <div><span>Zähnezahlen</span><b>20 / 40</b></div>
+    <div><span>Normalmodul</span><b>2 mm</b></div>
+    <div><span>Schrägung</span><b>45° / 45°</b></div>
+    <div><span>Achsabstand</span><b id="kv-a">84,85 mm</b></div>
+    <div><span>Antrieb</span><b>1500 1/min</b></div>
+    <div><span>Moment T₁</span><b>0,3 Nm</b></div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <figure class="film" style="margin:0">
+    <video src="film/schraubrad-teardown.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Film: Rundgang durch das zerlegte Schraubradgetriebe, Kräfte am Rad, Wechsel auf POM/POM"></video>
+    <figcaption>Rundgang durch das zerlegte Getriebe · 32 s · 60 fps</figcaption>
+  </figure>
+</section>
+
+<section class="band" style="padding-top:0" aria-label="Ansichten">
+  <div class="sheets">
+    <a class="sheet" href="machine.html">
+      <div><div class="no">Blatt 1</div><h3>Prüfstand in 3D</h3></div>
+      <p>Ein offener Prüfstand mit Motor, Stahlritzel und POM-Rad. Wenn du das Moment erhöhst, steigt die Zahntemperatur. Bei „Blockieren“ bricht ein Zahn, sobald das Rad zu heiß wird.</p>
+      <div class="tb"><span>machine · Physik + Film</span><span>Öffnen →</span></div>
+    </a>
+    <a class="sheet" href="teardown.html">
+      <div><div class="no">Blatt 2</div><h3>Getriebe zerlegt</h3></div>
+      <p>Baugruppen einzeln ansehen, Explosion, Röntgen und die Kräfte F_t, F_a und F_r am Rad. Alle Betriebswerte stehen in einer Konsole. Ohne Bedienung läuft der Rundgang aus dem Film.</p>
+      <div class="tb"><span>teardown · 3D + 60-fps-Film</span><span>Öffnen →</span></div>
+    </a>
+    <a class="sheet" href="anatomie.html">
+      <div><div class="no">Blatt 3</div><h3>Isometrische Zeichnung</h3></div>
+      <p>Das Radpaar als bewegte Strichzeichnung. Die Zahnlinien zeigen die gleiche Steigungsrichtung, der Fühler zeigt die Temperatur an der Eingriffsstelle.</p>
+      <div class="tb"><span>anatomy · SVG isometrisch</span><span>Öffnen →</span></div>
+    </a>
+  </div>
+</section>
+
+<section class="band cmp">
+  <div>
+    <h2>Stahl/POM oder POM/POM</h2>
+    <div class="scroll">
+      <table id="cmp">
+        <thead><tr><th>bei T₁ = 0,3 Nm</th><th>Stahl / POM</th><th>POM / POM</th></tr></thead>
+        <tbody><tr><td colspan="3">Rechnung läuft …</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="note">
+    <p><b>Ergebnis.</b> Das Stahlritzel hält das Rad <span id="dT">11 K</span> kühler, aber die Flanke wird stärker gepresst: Z_E steigt, weil Stahl viel steifer ist als POM. Die Flankensicherheit liegt bei beiden Paarungen unter 1,2, schon im Auslegungspunkt der Arbeit.</p>
+    <p><b>Annahmen.</b> Reibwert μ 0,18 (Stahl/POM) und 0,20 (POM/POM). Wärmewiderstand Zahn → Gehäuse 0,35 bzw. 0,9 K/W, Gehäuse 15 W/m²K auf 0,08 m². Die Werte für C45 sind Richtwerte, nicht aus Datenblättern. Die Rechnung ist wie in der Arbeit vereinfacht nach VDI 2736 / DIN 3990.</p>
+  </div>
+</section>
+
+<footer class="band">Rechenkern: solver.js, übertragen aus app.py. Ohne Wärmeterme stimmt er mit der Streamlit-App überein (S_F 9,95 / 10,60, σ_H 11,0 MPa, η 0,649).</footer>
+
+<script type="module">
+import { rechne, fmt } from './solver.js';
+{
+  const a = rechne({ paarung: 'Stahl/POM' }), b = rechne({ paarung: 'POM/POM' });
+  const p = a.p;
+  const rows = [
+    ['Wirkungsgrad η', (r) => fmt(r.k.eta, 2), null],
+    ['Verlustleistung P_V', (r) => fmt(r.k.P_V * 1000, 1) + ' W', null],
+    ['Zahntemperatur ϑ', (r) => fmt(r.f.T_zahn, 0) + ' °C', (r) => r.f.T_zahn <= r.f.T_max],
+    ['Fußsicherheit S_F (min.)', (r) => fmt(r.f.S_F, 1), (r) => r.f.S_F >= p.SF_min],
+    ['Flankenpressung σ_H', (r) => fmt(r.f.sigma_H, 1) + ' MPa', null],
+    ['Flankensicherheit S_H', (r) => fmt(r.f.S_H, 2), (r) => r.f.S_H >= p.SH_min],
+  ];
+  const cell = (r, f, ok) => `<td class="${ok ? (ok(r) ? 'good' : 'bad') : ''}">${f(r)}</td>`;
+  document.querySelector('#cmp tbody').innerHTML = rows.map(([n, f, ok]) => `<tr><td>${n}</td>${cell(a, f, ok)}${cell(b, f, ok)}</tr>`).join('')
+    + `<tr><td>Ziel</td><td colspan="2">S_F ≥ ${fmt(p.SF_min, 1)} · S_H ≥ ${fmt(p.SH_min, 1)} · ϑ ≤ ${a.f.T_max} °C</td></tr>`;
+  document.getElementById('dT').textContent = fmt(b.f.T_zahn - a.f.T_zahn, 0) + ' K';
+  document.getElementById('kv-a').textContent = fmt(a.g.a, 2) + ' mm';
+}
+</script>
