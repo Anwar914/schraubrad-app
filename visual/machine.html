@@ -21,6 +21,7 @@
 .sr-pair button:focus-visible{outline:2px solid #e3562a;outline-offset:2px}
 .sr-back{position:fixed;right:18px;top:16px;z-index:4;font:500 13px Inter,sans-serif;color:var(--mute);text-decoration:none;pointer-events:auto}
 .sr-back:hover{color:var(--ink)}
+.lab-how{display:none!important}
 </style>
 </head>
 <body>
@@ -176,10 +177,6 @@ lab.breakIt({
   },
   reset() { failed = false; tooth?.removeFromParent(); sl.value = BA_DEFAULT.T1; sl.el.value = BA_DEFAULT.T1; sl.el.dispatchEvent(new Event('input')); Tz = 40 },
 })
-lab.how(
-  'Rechnung aus der Bachelorarbeit (app.py), unverändert übernommen und geprüft (ohne Wärmeterme: S_F 9,95 / 10,60, S_H 1,08). Erweitert: Vergleichsrad aus Bronze CuSn12 (gefettet, μ 0,06), Z_E aus beiden Werkstoffen, Reibwert je Paarung, Zahntemperatur aus Verlustleistung (Richtwerte, Wärmewiderstände geschätzt). Y_T des POM-Rads folgt der Zahntemperatur; Bronze verliert bis 100 °C (Fettgrenze) keine Festigkeit. Drehung 1:12 gezeigt, Temperaturanstieg zeitlich gerafft; die Zahlen sind nicht verlangsamt.',
-  ['d = m_n·z / cos β', 'F_t1 = 2000·T1 / d1', 'η = (cos α_n − μ tan β1)/(cos α_n + μ tan β2)', 'ϑ = T_umg + P_V·(1/(α·A_G) + R_Z)', 'σ_F = F_t/(b·m_n)·Y_Fa·Y_Sa·K_A·K_V·K_Fβ', 'σ_H = Z_H·Z_E·√(F_t·K·K_Hβ·(u+1)/(b·d1·u))·Z_P', 'Z_E = √(1/(π((1−ν1²)/E1 + (1−ν2²)/E2)))'],
-)
 lab.bloom.strength = 0.12
 lab.start()
 // Knöpfe auf Deutsch
