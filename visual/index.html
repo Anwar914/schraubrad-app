@@ -52,7 +52,8 @@ td.bad{color:var(--sig);font-weight:600}td.good{color:var(--ok)}
 .note p{margin:0 0 10px}
 .note b{color:var(--ink);font-weight:600}
 footer{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
-@media(max-width:860px){.head{grid-template-columns:1fr}.cmp{grid-template-columns:1fr;gap:20px}}
+.duo{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:center}
+@media(max-width:860px){.duo{grid-template-columns:1fr;gap:16px}.head{grid-template-columns:1fr}.cmp{grid-template-columns:1fr;gap:20px}}
 @media(max-width:700px){.sheets{grid-template-columns:1fr}.sheet{border-right:0;border-bottom:1px solid var(--ink)}.sheet:last-child{border-bottom:0}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.kv b{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
@@ -85,7 +86,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
     <a class="sheet" href="machine.html">
       <div><div class="no">Blatt 1</div><h3>Prüfstand in 3D</h3></div>
       <p>Ein offener Prüfstand mit Motor, Stahlritzel und POM-Rad. Wenn du das Moment erhöhst, steigt die Zahntemperatur. Bei „Blockieren“ bricht ein Zahn des POM-Rads, das Bronzerad hält.</p>
-      <div class="tb"><span>machine · Physik + Film</span><span>Öffnen →</span></div>
+      <div class="tb"><span>machine · Physik + Film unten</span><span>Öffnen →</span></div>
     </a>
     <a class="sheet" href="teardown.html">
       <div><div class="no">Blatt 2</div><h3>Getriebe zerlegt</h3></div>
@@ -97,6 +98,18 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
       <p>Das Radpaar als bewegte Strichzeichnung. Die Zahnlinien zeigen die gleiche Steigungsrichtung, der Fühler zeigt die Temperatur an der Eingriffsstelle.</p>
       <div class="tb"><span>anatomy · SVG isometrisch</span><span>Öffnen →</span></div>
     </a>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0" aria-label="Film Prüfstand">
+  <div class="duo">
+    <figure class="film" style="margin:0">
+      <video src="film/schraubrad-pruefstand.mp4#t=9" controls muted loop playsinline preload="metadata" aria-label="Film: Prüfstand läuft, Schnitt, Explosion, POM-Rad bricht, Bronzerad hält"></video>
+    </figure>
+    <div>
+      <h2>Film zum Prüfstand</h2>
+      <p class="note" style="margin:0">32 Sekunden aus Blatt 1: Der Prüfstand entsteht, läuft nach der Rechnung der Arbeit und wird aufgeschnitten und zerlegt. Beim Blockieren bricht das POM-Rad bei 110&nbsp;°C. Das Bronzerad hält 1,2&nbsp;Nm bei etwa 60&nbsp;°C.</p>
+    </div>
   </div>
 </section>
 

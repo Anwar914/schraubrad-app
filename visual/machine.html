@@ -177,6 +177,45 @@ lab.breakIt({
   },
   reset() { failed = false; tooth?.removeFromParent(); sl.value = BA_DEFAULT.T1; sl.el.value = BA_DEFAULT.T1; sl.el.dispatchEvent(new Event('input')); Tz = 40 },
 })
+// ------------------------------------------------------------ Film (32 s): läuft, Schnitt, Explosion, POM bricht, Bronze hält
+{
+  const v = lab.view, T = (d) => ({ ...v, ...d })
+  const pick = (k) => () => document.querySelector(`.sr-pair [data-p="${k}"]`)?.click()
+  const tq = (nm) => (nm - 0.05) / (1.2 - 0.05)
+  lab.film('main', {
+    len: 32,
+    assemble: [0.4, 4.2],
+    shots: [
+      { t: 0, ...T({ az: v.az - 26, el: v.el + 6, dist: v.dist * 1.08 }) },
+      { t: 4.5, ...T({ az: v.az - 8 }) },
+      { t: 10, ...T({ az: v.az + 6, el: v.el + 3, dist: v.dist * 0.9 }) },
+      { t: 15, ...T({ az: v.az + 20, el: v.el + 8, dist: v.dist * 0.92 }) },
+      { t: 19.5, ...T({ az: v.az + 32, el: v.el + 12, dist: v.dist * 1.04 }) },
+      { t: 23, ...T({ az: v.az + 4, el: v.el + 2, dist: v.dist * 0.82 }) },
+      { t: 28, ...T({ az: v.az - 6, el: v.el + 3, dist: v.dist * 0.82 }) },
+      { t: 32, ...T({ az: v.az - 26, el: v.el + 6, dist: v.dist * 1.08 }) },
+    ],
+    events: [
+      { t: 0, do: pick('Stahl/POM'), type: [0.2, 1.6], beat: ['01', 'Schraubräder aus der Bachelorarbeit.', 'Stahlritzel treibt POM-Rad, Achsen 90° gekreuzt.'] },
+      { t: 2.2, beat: ['02', 'Der Prüfstand entsteht.', 'Teil für Teil, in echten Maßen.'] },
+      { t: 6.2, beat: ['03', 'Er läuft nach der Rechnung der Arbeit.', 'Mehr Moment, heißerer Zahn.'], cursor: { to: `slider:T1:${tq(0.3)}`, dur: 0.9 } },
+      { t: 7.4, cursor: { to: `slider:T1:${tq(0.9)}`, dur: 2.4, drag: true }, slider: { id: 'T1', to: 0.9, dur: 2.4 } },
+      { t: 10.4, cursor: { hide: true } },
+      { t: 11.2, beat: ['04', 'Aufgeschnitten.', 'Ritzel und Rad kreuzen sich im Eingriff.'], set: { cut: 1, labels: 1 } },
+      { t: 15.6, set: { cut: 0, labels: 0 } },
+      { t: 15.8, beat: ['05', 'Zerlegt.', 'Jedes Teil auf seiner Achse.'], set: { explode: 1 } },
+      { t: 19.6, set: { explode: 0 } },
+      { t: 20.4, beat: ['06', 'Blockieren: das POM-Rad bricht.', 'Über 90 °C gibt der Zahnfuß nach.'], cursor: { to: 'button:break', dur: 0.8 } },
+      { t: 21.4, cursor: { click: true }, do: (l) => l.breakNow() },
+      { t: 21.9, cursor: { hide: true } },
+      { t: 24.4, do: (l) => { l.resetBreak(); pick('Stahl/Bronze')() }, beat: ['07', 'Dasselbe mit Bronzerad.', 'Gefettet und steifer, es bleibt kühl.'] },
+      { t: 25.8, cursor: { to: 'button:break', dur: 0.8 } },
+      { t: 26.8, cursor: { click: true }, do: (l) => l.breakNow() },
+      { t: 27.3, cursor: { hide: true } },
+      { t: 30.6, do: (l) => { l.resetBreak(); pick('Stahl/POM')() }, slider: { id: 'T1', to: 0.3, dur: 0.01 } },
+    ],
+  })
+}
 lab.bloom.strength = 0.12
 lab.start()
 // Knöpfe auf Deutsch

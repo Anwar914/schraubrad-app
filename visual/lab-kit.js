@@ -950,12 +950,12 @@ export class Lab {
       for (const p of this.parts) { const ai = ease.out(clamp((1 - A) * 1.6 - (p.order / Math.max(1, this.parts.length)) * 0.6)); const c = p.count ?? 1; if (ai > 0.92) { n += p._c ?? (p._c = p.count ?? (() => { let k = 0; p.obj.traverse((m) => { if (m.isMesh && m.layers.mask & 1) k++ }); return Math.max(1, k) })()); cur = p.name || cur } void c }
       if (!this._building) { this._building = true; this._saveHero = this.metricEl.innerHTML }
       this._hs.textContent = cur
-      this.metricEl.querySelector('.lbl').firstChild.textContent = 'Building · '
+      this.metricEl.querySelector('.lbl').firstChild.textContent = 'Aufbau · '
       this._hv.textContent = fmt(n)
-      this.metricEl.querySelector('.lab-big i').textContent = `of ${fmt(N)} parts`
+      this.metricEl.querySelector('.lab-big i').textContent = `von ${fmt(N)} Teilen`
       this._hb.firstElementChild.style.width = `${(n / N) * 100}%`
       this._hb.classList.remove('bad')
-      this._hsub.textContent = `${fmt(this.tris ?? 0)} triangles · ${this.matCount ?? 0} materials`
+      this._hsub.textContent = `${fmt(this.tris ?? 0)} Dreiecke · ${this.matCount ?? 0} Materialien`
     } else if (this._building) {
       this._building = false
       this.metricEl.querySelector('.lbl').firstChild.textContent = `${this.heroO.label} · `
