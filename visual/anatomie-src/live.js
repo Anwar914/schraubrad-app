@@ -1,5 +1,5 @@
-// Schraubradpaar Stahl/POM als isometrische Zeichnung (anatomy-Kit, im Browser gezeichnet).
-// Welt: 1 Einheit = 1 mm. x/y Boden, z oben. Rad (POM) um z bei (0,0), Ritzel (Stahl) um y bei x = −a.
+// Schraubradpaar Stahl/POM (Vergleich Stahl/Bronze) als isometrische Zeichnung (anatomy-Kit, im Browser gezeichnet).
+// Welt: 1 Einheit = 1 mm. x/y Boden, z oben. Rad (POM oder Bronze) um z bei (0,0), Ritzel (Stahl) um y bei x = −a.
 // Alle Maße aus dem Rechenkern (solver.js): d1, d2, da, a, b, β = 45°.
 const W = 720, H = 500;
 const R0 = rechne();
@@ -265,7 +265,7 @@ function drawNeedle(T) {
   const a = DIAL0 + f * DIALSPAN;
   const tip = [50 + Math.sin(a) * 11, 73 - Math.cos(a) * 11];
   const tail = [50 - Math.sin(a) * 3, 73 + Math.cos(a) * 3];
-  return L(lineOnTop(tail, tip, z + 0.4, P), { tone: T > TMAX ? 'red' : 'hi', free: true }) + D([at([50, 73, z + 0.4])], { size: 1.2, tone: 'hi' });
+  return L(lineOnTop(tail, tip, z + 0.4, P), { tone: T > res.f.T_max ? 'red' : 'hi', free: true }) + D([at([50, 73, z + 0.4])], { size: 1.2, tone: 'hi' });
 }
 const TMAX = R0.f.T_max;
 
@@ -283,7 +283,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let res = rechne({ paarung: state.paar, T1: state.T1 });
 function solve() { res = rechne({ paarung: state.paar, T1: state.T1 }); }
 function paint() {
-  const heat = Math.min(1, Math.max(0, (state.Tz - 45) / (TMAX - 45)));
+  const heat = Math.min(1, Math.max(0, (state.Tz - 45) / (res.f.T_max - 45)));
   dynP.innerHTML = drawPinion(state.phi1);
   dynW.innerHTML = drawWheel(state.phi2, heat);
   dynN.innerHTML = drawNeedle(state.Tz);

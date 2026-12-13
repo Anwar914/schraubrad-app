@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Schraubradgetriebe Stahl/POM · 3D</title>
-<meta name="description" content="Gekreuztes Schraubradpaar: Stahlritzel treibt POM-Rad. Kräfte, Wirkungsgrad, Zahntemperatur und Sicherheiten live nach dem Rechenmodell der Bachelorarbeit.">
+<title>Schraubradgetriebe Stahl/POM und Bronze · 3D</title>
+<meta name="description" content="Gekreuztes Schraubradpaar: Stahlritzel treibt POM-Rad, im Vergleich ein Bronzerad. Kräfte, Wirkungsgrad, Zahntemperatur und Sicherheiten live nach dem Rechenmodell der Bachelorarbeit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -82,7 +82,8 @@ const bBack = lab.mesh(GEO.tube(0.0165, 0.0076, 0.012).rotateX(Math.PI / 2), MAT
 const pinGeo = GEO.gear({ teeth: G.z1, module: mt, width: bw, bore: 0.006, helix: bw * Math.tan(Math.PI / 4) / r1 })
 const whlGeo = GEO.gear({ teeth: G.z2, module: mt, width: bw, bore: 0.012, helix: bw * Math.tan(Math.PI / 4) / r2, rim: 0.006, spokes: 5 })
 const matSteelPin = MAT.steel({ roughness: 0.24 })
-const matPomPin = MAT.plastic({ color: [0.05, 0.05, 0.055], roughness: 0.38 })
+// Bronze CuSn12 (Vergleichsrad): warmes Goldbraun, gedreht
+const matBronze = MAT.steel({ color: [0.80, 0.58, 0.34], roughness: 0.32 })
 const pomColor = new THREE.Color().setRGB(0.86, 0.84, 0.78)
 const matPom = MAT.plastic({ color: [0.86, 0.84, 0.78], roughness: 0.42 })
 
@@ -130,8 +131,9 @@ pairEl.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return
   pair = b.dataset.p
   pairEl.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
-  pinGear.material = pair === 'Stahl/POM' ? matSteelPin : matPomPin
-  lab.parts.find((q) => q.obj === pinion) && (lab.labels.find((L) => L.obj === pinion).el.firstChild.textContent = pair === 'Stahl/POM' ? 'Ritzel · Stahl C45' : 'Ritzel · POM')
+  whlGear.material = pair === 'Stahl/POM' ? matPom : matBronze
+  const subEl = lab.$('.lab-title i'); if (subEl) subEl.textContent = pair === 'Stahl/POM' ? 'Stahlritzel treibt POM-Rad' : 'Stahlritzel treibt Bronzerad'
+  const lw = lab.labels.find((L) => L.obj === wheel); if (lw) lw.el.firstChild.textContent = pair === 'Stahl/POM' ? 'Rad · POM' : 'Rad · Bronze CuSn12'
 })
 
 let theta = 0
@@ -152,14 +154,14 @@ lab.onTick((dt) => {
   const sF2 = r.f.rad[1].S_F, sH = r.f.S_H
   const bad = failed || Tz > r.f.T_max || sF2 < r.p.SF_min || sH < r.p.SH_min
   lab.setHero(Tz, {
-    state: failed ? `Zahnbruch bei ${f(Tz, 0)} °C > ${f(r.f.T_max, 0)} °C` : Tz > r.f.T_max ? 'zu heiß' : run ? 'läuft' : 'steht',
+    state: failed ? `Zahnbruch bei ${f(Tz, 0)} °C > ${f(r.f.T_max, 0)} °C` : Tz > r.f.T_max ? 'zu heiß' : sl.value >= 1.19 && !bad ? 'hält Volllast' : run ? 'läuft' : 'steht',
     sub: `S_F Rad ${f(sF2, 2)} · S_H ${f(sH, 2)} · η ${f(r.k.eta * 100, 0)} % · P_V ${f(r.k.P_V * 1000, 1)} W · T2 ${f(r.k.T2, 2)} Nm`,
     bad,
   })
 })
 
 // Bruch: Trockenlauf mit blockiertem Abtrieb, das Moment steigt auf das Kippmoment des Motors (1,2 Nm).
-// Der Solver entscheidet: ist ϑ > T_max oder S_F < 1, bricht ein Zahn am Kunststoffrad.
+// Der Solver entscheidet: ist ϑ > T_max oder S_F < 1, bricht ein Zahn am Rad. Das Bronzerad hält 1,2 Nm.
 lab.breakIt({
   label: 'Blockieren',
   run(L) {
@@ -167,7 +169,7 @@ lab.breakIt({
     const r = rechne({ paarung: pair, T1: 1.2 })
     if (r.f.T_zahn > r.f.T_max || r.f.rad[1].S_F < 1) {
       failed = true; Tz = r.f.T_zahn
-      tooth = new THREE.Mesh(GEO.rbox(0.004, 0.0045, bw, 0.001), matPom)
+      tooth = new THREE.Mesh(GEO.rbox(0.004, 0.0045, bw, 0.001), whlGear.material)
       tooth.position.set(0, yW + r2, 0); L.machine.add(tooth)
       L.shed(tooth, [0.25, 0.5, 0.5], [6, 2, 3])
     }
@@ -175,7 +177,7 @@ lab.breakIt({
   reset() { failed = false; tooth?.removeFromParent(); sl.value = BA_DEFAULT.T1; sl.el.value = BA_DEFAULT.T1; sl.el.dispatchEvent(new Event('input')); Tz = 40 },
 })
 lab.how(
-  'Rechnung aus der Bachelorarbeit (app.py), unverändert übernommen und geprüft (S_F 9,95 / 10,60, S_H 1,08 bei POM/POM). Erweitert: Z_E aus beiden Werkstoffen, Reibwert je Paarung, Zahntemperatur aus Verlustleistung (Richtwerte, Wärmewiderstände geschätzt). Y_T des POM-Rads folgt der Zahntemperatur. Drehung 1:12 gezeigt, Temperaturanstieg zeitlich gerafft; die Zahlen sind nicht verlangsamt.',
+  'Rechnung aus der Bachelorarbeit (app.py), unverändert übernommen und geprüft (ohne Wärmeterme: S_F 9,95 / 10,60, S_H 1,08). Erweitert: Vergleichsrad aus Bronze CuSn12 (gefettet, μ 0,06), Z_E aus beiden Werkstoffen, Reibwert je Paarung, Zahntemperatur aus Verlustleistung (Richtwerte, Wärmewiderstände geschätzt). Y_T des POM-Rads folgt der Zahntemperatur; Bronze verliert bis 100 °C (Fettgrenze) keine Festigkeit. Drehung 1:12 gezeigt, Temperaturanstieg zeitlich gerafft; die Zahlen sind nicht verlangsamt.',
   ['d = m_n·z / cos β', 'F_t1 = 2000·T1 / d1', 'η = (cos α_n − μ tan β1)/(cos α_n + μ tan β2)', 'ϑ = T_umg + P_V·(1/(α·A_G) + R_Z)', 'σ_F = F_t/(b·m_n)·Y_Fa·Y_Sa·K_A·K_V·K_Fβ', 'σ_H = Z_H·Z_E·√(F_t·K·K_Hβ·(u+1)/(b·d1·u))·Z_P', 'Z_E = √(1/(π((1−ν1²)/E1 + (1−ν2²)/E2)))'],
 )
 lab.bloom.strength = 0.12

@@ -1,4 +1,4 @@
-// Schraubradgetriebe Stahl/POM als Teardown-Seite: eine Konsole (1600 × 900), die man Baugruppe für Baugruppe
+// Schraubradgetriebe Stahl/POM (Vergleich Stahl/Bronze) als Teardown-Seite: eine Konsole (1600 × 900), die man Baugruppe für Baugruppe
 // zerlegt. Ein Eingang treibt alles: der Ritzelwinkel aus n1 (gezeigt 1:12). Kräfte, Temperatur und Sicherheiten
 // kommen aus solver.js (Rechenmodell der Bachelorarbeit). Ohne Eingabe läuft eine Tour mit Cursor; ein Klick,
 // Ziehen oder eine Taste übernimmt, nach 25 s Ruhe läuft die Tour weiter. ?render: Uhr steht, window.seek(t) zeichnet
@@ -62,6 +62,7 @@ const MATS = {
   chrome: {color: '#d4d6d8', metalness: 1, roughness: 0.1},
   dark: {color: '#3a3c40', metalness: 0.9, roughness: 0.35},
   pom: {color: '#e3ddcf', metalness: 0, roughness: 0.42, clearcoat: 0.2},
+  bronze: {color: '#c8915a', metalness: 1, roughness: 0.3},
   pomBlack: {color: '#1d1e20', metalness: 0, roughness: 0.38, clearcoat: 0.2},
   paint: {color: '#24272b', metalness: 0.2, roughness: 0.4, clearcoat: 0.5},
   rubber: {color: '#151516', metalness: 0, roughness: 0.85},
@@ -90,9 +91,9 @@ function build() {
   // Ritzel (Stahl), Achse x
   const pin = new THREE.Group(); pin.position.set(0, yP, 0); grp.ritzel.add(pin);
   const pinGear = add('ritzel', gearGeo(G.z1, mt, bw, 0.006, (bw * Math.tan(Math.PI / 4)) / r1), 'steel', [0, 0, 0], [0, Math.PI / 2, 0], pin);
-  // Rad (POM) mit Stahlnabe, Achse z
+  // Rad (POM, im Vergleich Bronze) mit Stahlnabe, Achse z
   const whl = new THREE.Group(); whl.position.set(0, yW, 0); grp.rad.add(whl);
-  add('rad', gearGeo(G.z2, mt, bw, 0.012, (bw * Math.tan(Math.PI / 4)) / r2, 5, 0.006), 'pom', [0, 0, 0], [0, 0, 0], whl);
+  const whlGear = add('rad', gearGeo(G.z2, mt, bw, 0.012, (bw * Math.tan(Math.PI / 4)) / r2, 5, 0.006), 'pom', [0, 0, 0], [0, 0, 0], whl);
   add('rad', tube(0.019, 0.0075, bw + 0.008), 'steel', [0, 0, 0], [0, 0, 0], whl);
   for (let i = 0; i < 5; i++) { const an = (i / 5) * Math.PI * 2; add('rad', cyl(0.0018, 0.003, 12), 'dark', [0.0145 * Math.cos(an), 0.0145 * Math.sin(an), bw / 2 + 0.0055], [Math.PI / 2, 0, 0], whl); }
   // Wellen, Passfeder, Kupplung
@@ -110,7 +111,7 @@ function build() {
   const cable = new THREE.CatmullRomCurve3([[-0.19, yP + 0.018, 0.01], [-0.21, yP, 0.03], [-0.22, yP - 0.03, 0.06], [-0.23, 0.003, 0.08]].map((p) => new THREE.Vector3(...p)));
   add('motor', new THREE.TubeGeometry(cable, 40, 0.0022, 10), 'rubber');
   const base = Object.fromEntries(GROUPS.map((g) => [g, grp[g].position.clone()]));
-  return {root, grp, base, pin, whl, pinShaftG, whlShaftG, pinGear};
+  return {root, grp, base, pin, whl, pinShaftG, whlShaftG, pinGear, whlGear};
 }
 
 // ------------------------------------------------------------ Kraftpfeile am Eingriffspunkt (Kräfte auf das Rad)
@@ -142,7 +143,7 @@ const SCRIPT = [
   {t: 18.8, ev: 'explosion'},
   {t: 19.8, ev: 'kraefte'},
   {t: 21.0, slide: 1.0},
-  {t: 24.0, ev: 'POM/POM'},
+  {t: 24.0, ev: 'Stahl/Bronze'},
   {t: 26.8, ev: 'Stahl/POM'},
   {t: 28.4, slide: 0.3},
   {t: 30.6, ev: 'kraefte'},
@@ -231,7 +232,7 @@ function createConsole(app) {
   add(`<div style="position:absolute;left:0;top:0;width:150px;height:84px;background:${C.or}"></div>`);
   add(`<svg style="position:absolute;left:44px;top:14px" width="60" height="56" viewBox="-30 -28 60 56" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><circle r="13"/><circle r="5"/>${Array.from({length: 10}, (_, i) => { const an = (i / 10) * Math.PI * 2; return `<path d="M${(13 * Math.cos(an)).toFixed(1)} ${(13 * Math.sin(an)).toFixed(1)}L${(19 * Math.cos(an + 0.15)).toFixed(1)} ${(19 * Math.sin(an + 0.15)).toFixed(1)}"/>`; }).join('')}</g></svg>`);
   add(`<div class="sm" style="position:absolute;left:174px;top:20px;letter-spacing:2.4px">TEARDOWN · GEKREUZTE ACHSEN Σ = 90°</div>`);
-  add(`<div style="position:absolute;left:173px;top:34px;font-size:31px;font-weight:700;letter-spacing:-.6px;line-height:1">Schraubradgetriebe <span style="color:${C.or};font-weight:400">/</span> Stahl · POM</div>`);
+  add(`<div style="position:absolute;left:173px;top:34px;font-size:31px;font-weight:700;letter-spacing:-.6px;line-height:1">Schraubradgetriebe <span style="color:${C.or};font-weight:400">/</span> <span id="pairname">Stahl · POM</span></div>`);
   add(`<div style="position:absolute;left:174px;top:70px;font:500 10.5px 'JetBrains Mono',monospace;letter-spacing:2px;color:#6d6357">RECHENMODELL DER BACHELORARBEIT · VDI 2736 VEREINFACHT</div>`);
   add(`<div class="sm" style="position:absolute;right:40px;top:26px;text-align:right;line-height:15px">z1 ${G.z1} · z2 ${G.z2} · m<sub>n</sub> 2 mm · β 45°<br>a ${fmt(G.a, 2)} mm · b 20 mm</div>`);
   add(`<a href="./index.html" class="sm" style="position:absolute;right:40px;top:62px;pointer-events:auto;color:${C.ink};text-decoration:none">← ÜBERSICHT</a>`);
@@ -256,9 +257,9 @@ function createConsole(app) {
   add(`<div class="info" style="left:1304px;top:300px;width:254px">Σ = 90°: die Umfangskraft des Ritzels ist die Axialkraft des Rads, und umgekehrt. <b>F_t1 = F_a2</b>, <b>F_a1 = F_t2</b>.</div>`);
   // 04 Betrieb
   panel(1290, 390, 282, 290, 'BETRIEB', '04');
-  const ROWS = [['n1', 'DREHZAHL n1'], ['n2', 'DREHZAHL n2'], ['vg', 'GLEITGESCHW. v_g'], ['eta', 'WIRKUNGSGRAD η'], ['pv', 'VERLUST P_V'], ['tz', 'ZAHNTEMP. ϑ'], ['sf', 'S_F RAD (POM)'], ['sh', 'S_H FLANKE']];
+  const ROWS = [['n1', 'DREHZAHL n1'], ['n2', 'DREHZAHL n2'], ['vg', 'GLEITGESCHW. v_g'], ['eta', 'WIRKUNGSGRAD η'], ['pv', 'VERLUST P_V'], ['tz', 'ZAHNTEMP. ϑ'], ['sf', 'S_F RAD'], ['sh', 'S_H FLANKE']];
   const rows = Object.fromEntries(ROWS.map(([k, l], i) => [k, add(`<div class="row" style="left:1304px;top:${428 + i * 22}px;width:254px"><span>${l}</span><b></b></div>`).querySelector('b')]));
-  mkBtn('Stahl/POM', 'STAHL / POM', 1304, 612, 124); mkBtn('POM/POM', 'POM / POM', 1434, 612, 124);
+  mkBtn('Stahl/POM', 'STAHL / POM', 1304, 612, 124); mkBtn('Stahl/Bronze', 'STAHL / BRONZE', 1434, 612, 124);
   add(`<div class="sm" style="position:absolute;left:1304px;top:648px">PAARUNG RITZEL / RAD</div>`);
 
   // unten: Moment
@@ -280,11 +281,11 @@ function createConsole(app) {
 }
 
 const INFO = (g, r) => ({
-  alle: `Offenes Schraubradgetriebe auf einem Prüfgestell. Ein <b>Stahlritzel</b> (z1 = ${G.z1}) treibt ein <b>POM-Rad</b> (z2 = ${G.z2}), Achsen 90° gekreuzt, Achsabstand <b>${fmt(G.a, 2)} mm</b>.`,
+  alle: `Offenes Schraubradgetriebe auf einem Prüfgestell. Ein <b>Stahlritzel</b> (z1 = ${G.z1}) treibt ein <b>${r.p.paarung === 'Stahl/POM' ? 'POM-Rad' : 'Bronzerad'}</b> (z2 = ${G.z2}), Achsen 90° gekreuzt, Achsabstand <b>${fmt(G.a, 2)} mm</b>.`,
   gehaeuse: `Grundplatte, Rückwand und zwei Seitenwände aus Aluminium. Sie führen die Verlustwärme ab: Gehäuse <b>${fmt(r.f.T_geh, 0)} °C</b> bei ${fmt(r.k.P_V * 1000, 1)} W.`,
   lager: `Zwei Rillenkugellager tragen die Ritzelwelle, die Radwelle sitzt fliegend in der Lagernabe. Die Axialkraft des Ritzels <b>F_a1 = ${fmt(r.k.Fa1, 1)} N</b> geht in die Seitenwand.`,
-  ritzel: `${r.p.paarung === 'Stahl/POM' ? 'Stahl C45' : 'POM'}, d1 = <b>${fmt(G.d1, 2)} mm</b>, β1 = 45°. Zahnfuß S_F1 = <b>${fmt(r.f.rad[0].S_F, 2)}</b>. Stahl leitet die Reibungswärme aus dem Eingriff ab.`,
-  rad: `POM, d2 = <b>${fmt(G.d2, 2)} mm</b>, β2 = 45°, Stahlnabe mit fünf Schrauben. Maßgebend: Zahnfuß S_F2 = <b>${fmt(r.f.rad[1].S_F, 2)}</b>, Grenze ϑ ≤ ${fmt(r.f.T_max, 0)} °C.`,
+  ritzel: `Stahl C45, d1 = <b>${fmt(G.d1, 2)} mm</b>, β1 = 45°. Zahnfuß S_F1 = <b>${fmt(r.f.rad[0].S_F, 2)}</b>. Stahl leitet die Reibungswärme aus dem Eingriff ab.`,
+  rad: `${r.p.paarung === 'Stahl/POM' ? 'POM, trocken' : 'Bronze CuSn12, gefettet'}, d2 = <b>${fmt(G.d2, 2)} mm</b>, β2 = 45°, Stahlnabe mit fünf Schrauben. Maßgebend: Zahnfuß S_F2 = <b>${fmt(r.f.rad[1].S_F, 2)}</b>, Grenze ϑ ≤ ${fmt(r.f.T_max, 0)} °C.`,
   wellen: `Ritzelwelle Ø12 mit Kupplung zum Motor, Radwelle Ø15 mit Passfeder. Abtrieb <b>T2 = ${fmt(r.k.T2, 2)} Nm</b> bei n2 = ${fmt(r.k.n2, 0)} 1/min.`,
   motor: `Motor Ø42, n1 = <b>${fmt(r.p.n1, 0)} 1/min</b>, Antriebsleistung P1 = <b>${fmt(r.k.P1 * 1000, 1)} W</b>.`,
 }[g]);
@@ -397,9 +398,8 @@ export function run() {
     const {m, arrows} = S3;
     m.pin.rotation.x = theta; m.pinShaftG.rotation.x = theta;
     m.whl.rotation.z = -theta * (G.z1 / G.z2) + (Math.PI / G.z2) * 0.5; m.whlShaftG.rotation.z = m.whl.rotation.z;
-    m.pinGear.material.color.set(s.pair === 'Stahl/POM' ? MATS.steel.color : MATS.pomBlack.color);
-    m.pinGear.material.metalness = s.pair === 'Stahl/POM' ? 1 : 0;
-    m.pinGear.material.roughness = s.pair === 'Stahl/POM' ? 0.26 : 0.38;
+    const wm = MATS[s.pair === 'Stahl/POM' ? 'pom' : 'bronze'];
+    m.whlGear.material.color.set(wm.color); m.whlGear.material.metalness = wm.metalness; m.whlGear.material.roughness = wm.roughness; m.whlGear.material.clearcoat = wm.clearcoat || 0;
     const ex = eased(s, 'explosion', now, 1.0), xr = eased(s, 'roentgen', now, 0.6), fo = eased(s, 'kraefte', now, 0.6);
     const isoK = ss(s.selT, s.selT + 0.7, now);
     for (const g of GROUPS) {
@@ -431,6 +431,7 @@ export function run() {
     for (const k in s.tog) ui.btn[k].setAttribute('aria-pressed', String(!!s.tog[k].on));
     for (const k of Object.keys(PAARUNGEN)) ui.btn[k].setAttribute('aria-pressed', String(s.pair === k));
     ui.btn.play.textContent = paused && !showTour ? 'WEITER' : 'PAUSE';
+    const pn = s.pair === 'Stahl/POM' ? 'Stahl · POM' : 'Stahl · Bronze'; const pnEl = document.getElementById('pairname'); if (pnEl && pnEl.textContent !== pn) pnEl.textContent = pn;
     const html = INFO(s.sel, r); if (ui.info.innerHTML !== html) ui.info.innerHTML = html;
     for (const f of ui.fRows) { const F = r.k[f.k]; f.b.textContent = `${fmt(F, 1)} N`; f.bar.style.width = `${clamp(F / fmax.Ft2, 0, 1) * 100}%`; }
     const R = ui.rows, bad = (b) => (b ? 'bad' : 'ok');
@@ -446,8 +447,8 @@ export function run() {
     // Beschriftung mit Linien
     const lab = eased(s, 'beschriftung', now, 0.5) * (1 - fo);
     const calls = [
-      ['RITZEL', s.pair === 'Stahl/POM' ? 'STAHL C45 · z1 20' : 'POM · z1 20', [0, yP + r1, 0], 'ritzel', [60, -50]],
-      ['RAD', `POM · z2 40 · ϑ ${fmt(r.f.T_zahn, 0)} °C`, [r2 * 0.7, yW - r2 * 0.7, 0.01], 'rad', [80, 40]],
+      ['RITZEL', 'STAHL C45 · z1 20', [0, yP + r1, 0], 'ritzel', [60, -50]],
+      ['RAD', `${s.pair === 'Stahl/POM' ? 'POM' : 'BRONZE'} · z2 40 · ϑ ${fmt(r.f.T_zahn, 0)} °C`, [r2 * 0.7, yW - r2 * 0.7, 0.01], 'rad', [80, 40]],
       ['LAGER', `F_a1 ${fmt(r.k.Fa1, 1)} N`, [0.083, yP + 0.019, 0], 'lager', [70, -40]],
       ['ANTRIEB', `${fmt(r.k.P1 * 1000, 1)} W · 1500 1/min`, [-0.168, yP + 0.021, 0], 'motor', [-40, -60]],
     ];

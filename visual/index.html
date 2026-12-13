@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <title>Schraubräder Stahl/POM</title>
-<meta name="claude:search" content="Übersicht zu einem Schraubradgetriebe aus Stahlritzel und POM-Rad nach einer Bachelorarbeit. Ein Film zeigt das zerlegte Getriebe, drei Seiten führen zu einer 3D-Maschine mit Rechnung, einem zerlegbaren 3D-Modell und einer isometrischen Zeichnung. Eine Tabelle vergleicht Stahl/POM mit POM/POM. Wirkt wie ein technischer Zeichnungssatz mit Schriftfeld.">
+<meta name="claude:search" content="Übersicht zu einem Schraubradgetriebe aus Stahlritzel und POM-Rad nach einer Bachelorarbeit. Ein Film zeigt das zerlegte Getriebe, drei Seiten führen zu einer 3D-Maschine mit Rechnung, einem zerlegbaren 3D-Modell und einer isometrischen Zeichnung. Eine Tabelle vergleicht das POM-Rad mit einem Bronzerad. Wirkt wie ein technischer Zeichnungssatz mit Schriftfeld.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Schraubradgetriebe Stahl/POM aus der Bachelorarbeit: Film, 3D-Maschine, Zerlegung und isometrische Zeichnung mit gemeinsamem Rechenkern.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,7 +61,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
 <header class="band head">
   <div>
     <h1>Schraubräder aus Stahl und Kunststoff</h1>
-    <p class="lede">Das Getriebe aus der Bachelorarbeit: Stahlritzel und POM-Rad, Achsen um 90° gekreuzt. Drei Ansichten nutzen denselben Rechenkern aus der Arbeit, erweitert um die Werkstoffpaarung und die Zahntemperatur.</p>
+    <p class="lede">Das Getriebe aus der Bachelorarbeit: Stahlritzel und POM-Rad, Achsen um 90° gekreuzt. Drei Ansichten nutzen denselben Rechenkern aus der Arbeit. Er ist erweitert um ein Vergleichsrad aus Bronze und um die Zahntemperatur.</p>
   </div>
   <div class="kv" aria-label="Auslegungsdaten">
     <div><span>Zähnezahlen</span><b>20 / 40</b></div>
@@ -75,7 +75,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
 
 <section class="band" style="padding-top:0">
   <figure class="film" style="margin:0">
-    <video src="film/schraubrad-teardown.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Film: Rundgang durch das zerlegte Schraubradgetriebe, Kräfte am Rad, Wechsel auf POM/POM"></video>
+    <video src="film/schraubrad-teardown.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Film: Rundgang durch das zerlegte Schraubradgetriebe, Kräfte am Rad, Wechsel auf ein Bronzerad"></video>
     <figcaption>Rundgang durch das zerlegte Getriebe · 32 s · 60 fps</figcaption>
   </figure>
 </section>
@@ -84,7 +84,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
   <div class="sheets">
     <a class="sheet" href="machine.html">
       <div><div class="no">Blatt 1</div><h3>Prüfstand in 3D</h3></div>
-      <p>Ein offener Prüfstand mit Motor, Stahlritzel und POM-Rad. Wenn du das Moment erhöhst, steigt die Zahntemperatur. Bei „Blockieren“ bricht ein Zahn, sobald das Rad zu heiß wird.</p>
+      <p>Ein offener Prüfstand mit Motor, Stahlritzel und POM-Rad. Wenn du das Moment erhöhst, steigt die Zahntemperatur. Bei „Blockieren“ bricht ein Zahn des POM-Rads, das Bronzerad hält.</p>
       <div class="tb"><span>machine · Physik + Film</span><span>Öffnen →</span></div>
     </a>
     <a class="sheet" href="teardown.html">
@@ -102,17 +102,18 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
 
 <section class="band cmp">
   <div>
-    <h2>Stahl/POM oder POM/POM</h2>
+    <h2>POM-Rad oder Bronzerad</h2>
     <div class="scroll">
       <table id="cmp">
-        <thead><tr><th>bei T₁ = 0,3 Nm</th><th>Stahl / POM</th><th>POM / POM</th></tr></thead>
+        <thead><tr><th>bei T₁ = 0,3 Nm</th><th>Stahl / POM</th><th>Stahl / Bronze</th></tr></thead>
         <tbody><tr><td colspan="3">Rechnung läuft …</td></tr></tbody>
       </table>
     </div>
   </div>
   <div class="note">
-    <p><b>Ergebnis.</b> Das Stahlritzel hält das Rad <span id="dT">11 K</span> kühler, aber die Flanke wird stärker gepresst: Z_E steigt, weil Stahl viel steifer ist als POM. Die Flankensicherheit liegt bei beiden Paarungen unter 1,2, schon im Auslegungspunkt der Arbeit.</p>
-    <p><b>Annahmen.</b> Reibwert μ 0,18 (Stahl/POM) und 0,20 (POM/POM). Wärmewiderstand Zahn → Gehäuse 0,35 bzw. 0,9 K/W, Gehäuse 15 W/m²K auf 0,08 m². Die Werte für C45 sind Richtwerte, nicht aus Datenblättern. Die Rechnung ist wie in der Arbeit vereinfacht nach VDI 2736 / DIN 3990.</p>
+    <p><b>Ergebnis.</b> Das POM-Rad besteht die Flankensicherheit schon im Auslegungspunkt der Arbeit nicht (S_H unter 1,2). Bronze wird zwar stärker gepresst, weil es steifer ist (größeres Z_E), hält aber ein Vielfaches. Gefettet läuft es außerdem <span id="dT">13 K</span> kühler und mit besserem Wirkungsgrad.</p>
+    <p><b>Der Preis.</b> Bronze ist schwer und teuer und braucht Schmierung. POM läuft trocken, leise und billig, wenn Moment und Temperatur klein bleiben.</p>
+    <p><b>Annahmen.</b> Reibwert μ 0,18 (Stahl/POM trocken) und 0,06 (Stahl/Bronze gefettet). Wärmewiderstand Zahn → Gehäuse 0,35 bzw. 0,1 K/W, Gehäuse 15 W/m²K auf 0,08 m². Bronze CuSn12: E 98 GPa, σ_Flim 120 MPa, σ_Hlim 425 MPa, Grenze 100 °C durch das Fett. Die Werte für C45 und CuSn12 sind Richtwerte, nicht aus Datenblättern. Die Rechnung ist wie in der Arbeit vereinfacht nach VDI 2736 / DIN 3990.</p>
   </div>
 </section>
 
@@ -121,7 +122,7 @@ footer{font-size:13px;color:var(--mute);border-top:1px solid var(--rule)}
 <script type="module">
 import { rechne, fmt } from './solver.js';
 {
-  const a = rechne({ paarung: 'Stahl/POM' }), b = rechne({ paarung: 'POM/POM' });
+  const a = rechne({ paarung: 'Stahl/POM' }), b = rechne({ paarung: 'Stahl/Bronze' });
   const p = a.p;
   const rows = [
     ['Wirkungsgrad η', (r) => fmt(r.k.eta, 2), null],
@@ -133,8 +134,8 @@ import { rechne, fmt } from './solver.js';
   ];
   const cell = (r, f, ok) => `<td class="${ok ? (ok(r) ? 'good' : 'bad') : ''}">${f(r)}</td>`;
   document.querySelector('#cmp tbody').innerHTML = rows.map(([n, f, ok]) => `<tr><td>${n}</td>${cell(a, f, ok)}${cell(b, f, ok)}</tr>`).join('')
-    + `<tr><td>Ziel</td><td colspan="2">S_F ≥ ${fmt(p.SF_min, 1)} · S_H ≥ ${fmt(p.SH_min, 1)} · ϑ ≤ ${a.f.T_max} °C</td></tr>`;
-  document.getElementById('dT').textContent = fmt(b.f.T_zahn - a.f.T_zahn, 0) + ' K';
+    + `<tr><td>Ziel</td><td colspan="2">S_F ≥ ${fmt(p.SF_min, 1)} · S_H ≥ ${fmt(p.SH_min, 1)} · ϑ ≤ ${a.f.T_max} °C (POM) / ${b.f.T_max} °C (Bronze)</td></tr>`;
+  document.getElementById('dT').textContent = fmt(a.f.T_zahn - b.f.T_zahn, 0) + ' K';
   document.getElementById('kv-a').textContent = fmt(a.g.a, 2) + ' mm';
 }
 </script>

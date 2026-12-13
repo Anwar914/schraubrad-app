@@ -1,7 +1,7 @@
 // Schraubradgetriebe Stahl/Kunststoff: Rechenkern für die drei Visualisierungen.
 // Übertragen aus app.py (Bachelorarbeit, vereinfacht in Anlehnung an VDI 2736 / DIN 3990) und erweitert um:
-//   - Werkstoffpaarung je Rad (Ritzel Stahl oder POM, Rad POM)
-//   - Z_E aus beiden E-Moduln (Stahl/POM ist steifer als POM/POM, die Pressung steigt)
+//   - Werkstoffpaarung: Stahlritzel mit Rad aus POM (wie in der Arbeit) oder aus Bronze CuSn12 (Vergleich)
+//   - Z_E aus beiden E-Moduln (Bronze ist viel steifer als POM, die Pressung steigt)
 //   - Reibwert je Paarung
 //   - Zahntemperatur ϑ = T_umg + P_V · (R_Gehäuse + R_Zahn); Y_T des Kunststoffrads aus ϑ statt aus T_umg
 // Werkstoff- und Wärmewerte sind Richtwerte (Annahmen unten), nicht aus Datenblättern.
@@ -11,12 +11,13 @@ const clip = (x, a, b) => Math.min(b, Math.max(a, x));
 
 export const WERKSTOFFE = {
   POM: { name: 'POM', E: 2900, nu: 0.35, sigma_Flim: 36, sigma_Hlim: 19, T_max: 90, kunststoff: true },
+  BRONZE: { name: 'Bronze CuSn12', E: 98000, nu: 0.35, sigma_Flim: 120, sigma_Hlim: 425, T_max: 100, kunststoff: false },
   STAHL: { name: 'Stahl C45', E: 210000, nu: 0.3, sigma_Flim: 220, sigma_Hlim: 590, T_max: 300, kunststoff: false },
 };
-// Paarung: Ritzel (Rad 1) / Rad (Rad 2). mu: Gleitreibwert trocken (Richtwert). R_Z: Wärmewiderstand Zahn → Gehäuse [K/W] (Schätzwert)
+// Paarung: Ritzel (Rad 1) / Rad (Rad 2). mu: Gleitreibwert (Richtwert; POM trocken, Bronze gefettet). T_max Bronze: Grenze des Schmierfetts. R_Z: Wärmewiderstand Zahn → Gehäuse [K/W] (Schätzwert)
 export const PAARUNGEN = {
   'Stahl/POM': { w1: 'STAHL', w2: 'POM', mu: 0.18, R_Z: 0.35 },
-  'POM/POM': { w1: 'POM', w2: 'POM', mu: 0.2, R_Z: 0.9 },
+  'Stahl/Bronze': { w1: 'STAHL', w2: 'BRONZE', mu: 0.06, R_Z: 0.1 },
 };
 
 export const BA_DEFAULT = {
